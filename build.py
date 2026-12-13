@@ -26,7 +26,7 @@ for n, x in enumerate(_rank, 1): x['rank'] = n
 for x in states: x.setdefault('rank', None)
 import statistics
 US_MEDIAN_STATE_RATE = round(statistics.median(x['tax'] / x['value'] * 100 for x in states if x['state'] != 'District of Columbia'), 2)
-LIVE = {'California': '/california/', 'Florida': '/florida/', 'New York': '/new-york/', 'Texas': '/texas/'}
+LIVE = {'California': '/california/', 'Florida': '/florida/', 'Michigan': '/michigan/', 'New York': '/new-york/', 'Texas': '/texas/'}
 RATES_URL = '/property-tax-rates-by-state/'  # state pages built so far
 
 def load_counties(state):
@@ -299,7 +299,8 @@ if __name__ == '__main__':
     from state_texas import TEXAS
     from state_florida import FLORIDA
     from state_new_york import NEW_YORK
+    from state_michigan import MICHIGAN
     build_home(); build_california(); build_rates(); build_simple()
-    for S in (TEXAS, FLORIDA, NEW_YORK): build_state(S)
+    for S in (TEXAS, FLORIDA, NEW_YORK, MICHIGAN): build_state(S)
     build_extras(['/', RATES_URL] + list(LIVE.values()) + list(SIMPLE.keys()))
     print('built', sum(len(f) for _, _, f in os.walk(DIST)), 'files')

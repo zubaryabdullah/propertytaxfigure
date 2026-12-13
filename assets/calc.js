@@ -55,11 +55,15 @@
       ex[x.id]=amt;
     });
     var total=0, used=false, rows='';
+    var base=v*(cfg.value_factor||1);
     cfg.rates.forEach(function(r){
-      var rate=num($('rt-'+r.id).value); if(!rate) return; used=true;
+      var raw=num($('rt-'+r.id).value); if(!raw) return; used=true;
+      var rate=r.unit==='mills'?raw/10:raw;
+      (cfg.addons||[]).forEach(function(a){ var b=$('ad-'+a.id); if(b&&b.checked&&a.applies===r.id) rate+=a.pct; });
       var off=0; cfg.exemptions.forEach(function(x){ if(x.applies.indexOf(r.id)>-1) off+=ex[x.id]; });
-      var taxable=Math.max(0,v-off), t=taxable*rate/100; total+=t;
-      rows+='<div><dt>'+r.short+' ('+rate+'% of '+usd(taxable)+')</dt><dd>'+usd(t)+'</dd></div>';
+      var taxable=Math.max(0,base-off), t=taxable*rate/100; total+=t;
+      var shown=r.unit==='mills'?(Math.round(rate*100)/10)+' mills':rate+'%';
+      rows+='<div><dt>'+r.short+' ('+shown+' on '+usd(taxable)+')</dt><dd>'+usd(t)+'</dd></div>';
     });
     var quick=c? v*c.rate/100 : 0;
     var big=used?total:quick;
@@ -78,7 +82,7 @@
   ['pt-value','pt-addon'].forEach(function(id){var i=$(id); if(i){i.addEventListener('input',function(e){if(id==='pt-value')fmtInput(e);run()})}});
   ['pt-state','pt-county','pt-hoe','pt-year'].forEach(function(id){var i=$(id); if(i){i.addEventListener('change',run)}});
   document.querySelectorAll('[id^="rt-"]').forEach(function(i){i.addEventListener('input',run)});
-  document.querySelectorAll('[id^="ex-"]').forEach(function(i){i.addEventListener('change',run)});
+  document.querySelectorAll('[id^="ex-"],[id^="ad-"]').forEach(function(i){i.addEventListener('change',run)});
   run();
 
   // consent message link
