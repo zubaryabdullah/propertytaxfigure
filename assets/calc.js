@@ -51,11 +51,12 @@
     var yr=$('pt-year')?$('pt-year').value:null;
     var ex={}; cfg.exemptions.forEach(function(x){
       var box=$('ex-'+x.id), on=(x.auto?true:(box&&box.checked))&&(!x.needs||($('ex-'+x.needs)||{}).checked)&&(!x.years||x.years.indexOf(yr)>-1);
-      var amt=0; if(on){ amt = x.band ? Math.max(0,Math.min(v,x.band[1])-x.band[0]) : x.amount; }
+      var ck=$('pt-county').value, amt=0;
+      if(on){ amt = x.band ? Math.max(0,Math.min(v,x.band[1])-x.band[0]) : ((x.by_county&&x.by_county[ck]!==undefined)?x.by_county[ck]:x.amount); }
       ex[x.id]=amt;
     });
     var total=0, used=false, rows='';
-    var base=v*(cfg.value_factor||1);
+    var base=v*((cfg.county_factor&&cfg.county_factor[$('pt-county').value])||cfg.value_factor||1);
     cfg.rates.forEach(function(r){
       var raw=num($('rt-'+r.id).value); if(!raw) return; used=true;
       var rate=r.unit==='mills'?raw/10:raw;
