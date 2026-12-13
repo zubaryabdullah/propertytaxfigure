@@ -25,7 +25,7 @@ def build_state(S):
     st = next(x for x in states if x['state'] == name)
     default = next(c for c in counties if c['name'] == S['default_county'])
     items = [('Home', '/'), (name, None)]
-    cfg = {'mode': 'gen', 'rates': S['rates'], 'exemptions': S['exemptions'], 'addons': S.get('addons', []), 'value_factor': S.get('value_factor', 1),
+    cfg = {'mode': 'gen', 'rates': S['rates'], 'exemptions': S['exemptions'], 'addons': S.get('addons', []), 'value_factor': S.get('value_factor', 1), 'county_factor': S.get('county_factor', {}),
            'counties': {slug(c['name']): {'name': c['name'], 'rate': c['rate'], 'tax': c['tax'], 'capped': c['capped']} for c in counties}}
     opts = ''.join(f'<option value="{slug(c["name"])}"{" selected" if c is default else ""}>{e(c["name"])}</option>' for c in sorted(counties, key=lambda c: c['name']))
     rate_fields = ''.join(
