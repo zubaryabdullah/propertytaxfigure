@@ -16,14 +16,18 @@ e = html.escape
 def slug(s): return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 
 # ---------- data ----------
-states = list(csv.DictReader(open(os.path.join(ROOT, 'data/states.csv'))))
-for s in states:
-    s['rate'] = float(s['rate_2024']); s['rank'] = int(s['rank_2024']) if s['rank_2024'] else None
-US_RATE = None  # not used for a headline figure; national comparison uses the state-rate median
-rates_sorted = sorted(x['rate'] for x in states if x['state'] != 'District of Columbia')
-US_MEDIAN_STATE_RATE = (rates_sorted[24] + rates_sorted[25]) / 2
-
-LIVE = {'California': '/california/'}  # state pages built so far
+states = []
+for r in csv.DictReader(open(os.path.join(ROOT, 'data/census_states.csv'))):
+    if r['state'] == 'Puerto Rico': continue
+    t, v, i = int(r['median_tax']), int(r['median_value']), int(r['median_income'])
+    states.append({'state': r['state'], 'tax': t, 'value': v, 'income': i, 'rate': round(t / v * 100, 2), 'inc_share': round(t / i * 100, 1)})
+_rank = [x for x in sorted(states, key=lambda x: -x['tax'] / x['value']) if x['state'] != 'District of Columbia']
+for n, x in enumerate(_rank, 1): x['rank'] = n
+for x in states: x.setdefault('rank', None)
+import statistics
+US_MEDIAN_STATE_RATE = round(statistics.median(x['tax'] / x['value'] * 100 for x in states if x['state'] != 'District of Columbia'), 2)
+LIVE = {'California': '/california/'}
+RATES_URL = '/property-tax-rates-by-state/'  # state pages built so far
 
 def load_counties(state):
     """County medians for one state from the Census ACS download. 10001 = Census top code for "$10,000 or more"."""
@@ -185,17 +189,17 @@ def build_california():
 # ---------- home ----------
 HOME_FAQS = [
  ("How is property tax calculated?", "In most states the bill is the assessed value of the home, minus any exemptions, times the local tax rate. The assessed value may be the market value or a set share of it, depending on the state."),
- ("Which state has the highest property tax?", "New Jersey and Illinois have the highest typical effective rates, both about 1.88% of home value in the 2024 Census-based figures."),
- ("Which state has the lowest property tax?", "Hawaii has the lowest typical effective rate, about 0.29% of home value, followed by Alabama at about 0.37%."),
+ ("Which state has the highest property tax?", "New Jersey has the highest typical effective rate, about 2.11% of home value, followed by Illinois at about 2.01%, in Census figures for 2020–2024."),
+ ("Which state has the lowest property tax?", "Hawaii has the lowest typical effective rate, about 0.27% of home value, followed by Alabama at about 0.38%."),
  ("What is an effective property tax rate?", "It is the yearly tax as a percentage of the home's market value. It lets you compare places whose assessment rules and rates are set very differently."),
  ("Is this calculator exact?", "No. It uses typical state rates, so it gives a guide figure. Rates differ by county, city and school district, and exemptions change the result. Your county sets the exact bill."),
- ("Where does the data come from?", "The state rates come from the Tax Foundation's 2026 analysis of Census Bureau American Community Survey data. Each state page explains that state's own rules from official sources."),
+ ("Where does the data come from?", "The rates come from Census Bureau American Community Survey data: median property tax paid divided by median home value. Each state page explains that state's own rules from official sources."),
 ]
 
 def build_home():
     path = '/'
     title = 'Property Tax Calculator 2026 – Estimate Your Bill by State'
-    desc = 'US property tax typically runs from 0.29% to 1.88% of home value. Estimate your yearly bill, compare all 50 states and open county calculators.'
+    desc = 'US property tax typically runs from 0.27% to 2.11% of home value. Estimate your yearly bill, compare all 50 states and open county calculators.'
     st = sorted(states, key=lambda s: s['state'])
     cfg = {'mode': 'state', 'us_rate': US_MEDIAN_STATE_RATE,
            'states': {slug(s['state']): {'name': s['state'], 'rate': s['rate'], 'rank': s['rank'], 'url': LIVE.get(s['state'])} for s in st}}
@@ -227,16 +231,16 @@ def build_home():
               {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + '/'}]
     page = head(title, desc, path, schema) + HEADER + f'''<main class="wrap">
 <h1 style="margin-top:28px">Property Tax Calculator</h1>
-<p class="lede">Estimate what a home will cost in property tax each year, in any state. Typical bills run from about 0.29% of home value in Hawaii to 1.88% in New Jersey and Illinois.</p>
+<p class="lede">Estimate what a home will cost in property tax each year, in any state. Typical bills run from about 0.27% of home value in Hawaii to 2.11% in New Jersey.</p>
 {byline()}
 {tool}
 <div class="layout"><article class="prose">
 <h2 id="states">Property tax by state</h2>
-<p>Typical effective rates, from the Tax Foundation's 2026 analysis of Census data. States with a detailed county calculator are linked; the rest are being added.</p>
+<p>Typical effective rates from Census data. States with a detailed county calculator are marked in green; the others link to the <a href=\"/property-tax-rates-by-state/\">rates table</a> for now.</p>
 <ul class="states">{cards}</ul>
 <p class="note">Guide in progress: this page will carry a full explanation of how property tax works across the US before launch.</p>
 {faq_html(HOME_FAQS)}
-<section><h2 id="sources">Sources</h2><ul class="sources"><li><a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/" rel="nofollow">Tax Foundation, Property Taxes by State and County, 2026</a></li><li><a href="https://www.lincolninst.edu/publications/other/50-state-property-tax-comparison-study-2025/" rel="nofollow">Lincoln Institute of Land Policy, 50-State Property Tax Comparison Study (taxes paid in 2025)</a></li></ul></section>
+<section><h2 id="sources">Sources</h2><ul class="sources"><li><a href="https://data.census.gov/table/ACSDT5Y2024.B25103" rel="nofollow">US Census Bureau, ACS table B25103: median real estate taxes paid</a></li><li><a href="https://data.census.gov/table/ACSDT5Y2024.B25077" rel="nofollow">US Census Bureau, ACS table B25077: median home value</a></li><li><a href="https://www.lincolninst.edu/publications/other/50-state-property-tax-comparison-study-2025/" rel="nofollow">Lincoln Institute of Land Policy, 50-State Property Tax Comparison Study (taxes paid in 2025)</a></li></ul></section>
 </article><aside class="aside"><div class="box"><h2>Detailed calculators</h2><ul>{''.join(f'<li><a href="{u}">{e(n)}</a></li>' for n,u in LIVE.items())}</ul></div></aside></div>
 </main>''' + FOOTER
     write(path, page)
@@ -254,7 +258,7 @@ SIMPLE = {
  '/methodology/': ('How We Calculate Property Tax Estimates', 'How PropertyTaxFigure works out effective rates and bill estimates from Census data and official state rules, and the limits of each figure.', 'Methodology', f'''
 <p>Our county figures use two Census Bureau American Community Survey (ACS) tables: median real estate taxes paid (B25103) and median value of owner-occupied homes (B25077). The current figures are the {DATA_NOTE}.</p>
 <h2>Effective rate</h2><p>County effective rate = median real estate taxes paid ÷ median home value × 100. This is a guide to typical bills. It is not a statutory rate, and it is lower than the rate a recent buyer pays in states that limit assessment increases, such as California.</p>
-<h2>State rates</h2><p>State effective rates are taken from the Tax Foundation's 2026 analysis of the same Census data.</p>
+<h2>State rates</h2><p>State effective rates use the same method with state medians. Other publishers, such as the Tax Foundation, use other methods, so their state figures can differ from ours by a few tenths of a percentage point.</p>
 <h2>State calculators</h2><p>Each state calculator applies that state's own rules, such as California's 1% base rate under Proposition 13 and its $7,000 homeowners' exemption, taken from official state and county sources listed on the page.</p>
 <h2>Limits</h2><p>Census medians lag by one to two years, and the Census reports very high medians as "$10,000 or more". Local rates, fixed charges and exemptions differ by address. Your county issues the exact bill.</p>
 <h2>Updates</h2><p>We refresh figures when the Census Bureau publishes new five-year estimates each December, and check state rules at least once a year.</p>'''),
@@ -290,6 +294,7 @@ def build_extras(paths):
 if __name__ == '__main__':
     if os.path.exists(DIST): shutil.rmtree(DIST)
     os.makedirs(DIST)
-    build_home(); build_california(); build_simple()
-    build_extras(['/', '/california/'] + list(SIMPLE.keys()))
+    from pages_rates import build_rates
+    build_home(); build_california(); build_rates(); build_simple()
+    build_extras(['/', RATES_URL] + list(LIVE.values()) + list(SIMPLE.keys()))
     print('built', sum(len(f) for _, _, f in os.walk(DIST)), 'files')
