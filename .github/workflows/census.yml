@@ -1,0 +1,27 @@
+# Downloads the newest Census ACS 5-year county data and commits it.
+# Runs on demand and every December 20 (new 5-year estimates come out in December).
+name: Refresh Census data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 20 12 *"
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download Census data
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+        run: python3 scripts/fetch_census.py
+      - name: Commit changes
+        run: |
+          git add data/census_*.csv
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Refresh Census data"
+          git push -q
