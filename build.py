@@ -9,7 +9,7 @@ NAME = 'PropertyTaxFigure'
 PUB = 'ca-pub-9418029122617080'
 UPDATED = '2026-12-13'
 UPDATED_TXT = 'December 13, 2026'
-DATA_NOTE = 'Census ACS 2020–2024 five-year estimates'
+DATA_NOTE = 'Census ACS 2020–2024 five-year estimates'  # keep in step with ACS_YEAR
 
 e = html.escape
 
@@ -25,15 +25,19 @@ US_MEDIAN_STATE_RATE = (rates_sorted[24] + rates_sorted[25]) / 2
 
 LIVE = {'California': '/california/'}  # state pages built so far
 
-def load_counties(path):
+def load_counties(state):
+    """County medians for one state from the Census ACS download. 10001 = Census top code for "$10,000 or more"."""
     out = []
-    for r in csv.DictReader(open(path)):
-        tax_raw = r['median_tax']; capped = tax_raw.endswith('+')
-        tax = int(tax_raw.rstrip('+')); val = int(r['median_value'])
-        out.append({'name': r['county'], 'value': val, 'tax': tax, 'capped': capped,
-                    'rate': round(tax / val * 100, 2)})
+    for r in csv.DictReader(open(os.path.join(ROOT, 'data/census_counties.csv'))):
+        if r['state'] != state or not r['median_tax'] or not r['median_value']:
+            continue
+        tax, val = int(r['median_tax']), int(r['median_value'])
+        capped = tax >= 10001
+        if capped: tax = 10000
+        out.append({'name': r['county'], 'value': val, 'tax': tax, 'capped': capped, 'rate': round(tax / val * 100, 2)})
     return out
-ca_counties = load_counties(os.path.join(ROOT, 'data/counties_ca.csv'))
+ACS_YEAR = next(csv.DictReader(open(os.path.join(ROOT, 'data/census_counties.csv'))))['acs_year']
+ca_counties = load_counties('California')
 
 # ---------- shared html ----------
 FONTS = ''
