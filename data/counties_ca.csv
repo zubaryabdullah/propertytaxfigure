@@ -1,0 +1,59 @@
+state,county,median_value,median_tax,rate
+California,Alameda County,1090100,8474,0.76
+California,Alpine County,590200,4530,0.55
+California,Amador County,449800,3172,0.70
+California,Butte County,424700,2951,0.71
+California,Calaveras County,457200,3319,0.71
+California,Colusa County,393400,2426,0.67
+California,Contra Costa County,866800,7156,0.78
+California,Del Norte County,342000,2099,0.49
+California,El Dorado County,679900,4753,0.72
+California,Fresno County,388800,2861,0.76
+California,Glenn County,352400,2263,0.61
+California,Humboldt County,446900,2858,0.62
+California,Imperial County,309600,2394,0.83
+California,Inyo County,348700,2576,0.59
+California,Kern County,338300,2984,0.89
+California,Kings County,324300,2425,0.75
+California,Lake County,324300,2369,0.72
+California,Lassen County,265300,1923,0.80
+California,Los Angeles County,834200,5675,0.67
+California,Madera County,393200,2756,0.69
+California,Marin County,1507300,10000+,0.77
+California,Mariposa County,387900,2377,0.58
+California,Mendocino County,512200,3545,0.67
+California,Merced County,391800,2634,0.67
+California,Modoc County,224700,1561,0.68
+California,Mono County,639400,4177,0.70
+California,Monterey County,781000,4910,0.63
+California,Napa County,869500,5995,0.60
+California,Nevada County,621800,4694,0.73
+California,Orange County,962600,6330,0.64
+California,Placer County,688100,5812,0.79
+California,Plumas County,360200,2537,0.69
+California,Riverside County,557300,4348,0.83
+California,Sacramento County,534200,3921,0.76
+California,San Benito County,793400,6441,0.79
+California,San Bernardino County,505000,3538,0.73
+California,San Diego County,854700,5774,0.67
+California,San Francisco County,1394500,9862,0.72
+California,San Joaquin County,530700,3960,0.79
+California,San Luis Obispo County,824700,5636,0.64
+California,San Mateo County,1559600,9519,0.63
+California,Santa Barbara County,790700,5103,0.59
+California,Santa Clara County,1490600,10000+,0.68
+California,Santa Cruz County,1027500,6538,0.60
+California,Shasta County,366400,2542,0.70
+California,Sierra County,331900,2279,0.62
+California,Siskiyou County,309500,1973,0.60
+California,Solano County,617700,4621,0.78
+California,Sonoma County,815500,5695,0.65
+California,Stanislaus County,450100,3216,0.73
+California,Sutter County,433500,3268,0.78
+California,Tehama County,339600,2118,0.65
+California,Trinity County,325800,1888,0.26
+California,Tulare County,330100,2318,0.69
+California,Tuolumne County,433200,2864,0.62
+California,Ventura County,822700,5574,0.69
+California,Yolo County,620700,4749,0.79
+California,Yuba County,412300,3071,0.77
