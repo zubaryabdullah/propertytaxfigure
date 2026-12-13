@@ -31,8 +31,8 @@ def build_state(S):
     rate_fields = ''.join(
         f'<div class="field"><label for="rt-{r["id"]}">{e(r["label"])}</label><input id="rt-{r["id"]}" inputmode="decimal" autocomplete="off" placeholder="e.g. {r["placeholder"]}">'
         f'<div class="hint">{e(r["hint"])}</div></div>' for r in S['rates'])
-    ex_fields = ''.join(
-        f'<label class="check"><input type="checkbox" id="ex-{x["id"]}"{" checked" if x.get("default") else ""}> {e(x["label"])}</label>' for x in S['exemptions'])
+    ex_fields = S.get('extra_fields', '') + ''.join(
+        f'<label class="check"><input type="checkbox" id="ex-{x["id"]}"{" checked" if x.get("default") else ""}> {e(x["label"])}</label>' for x in S['exemptions'] if not x.get('auto'))
     tool = f'''<section class="tool" aria-label="{e(name)} property tax calculator"><div class="tool-grid">
 <div class="tool-in">
 <div class="field"><label for="pt-county">County</label><select id="pt-county">{opts}</select></div>

@@ -48,8 +48,9 @@
 
   function runGen(){ // generic: several rate fields, exemptions that apply to some of them; falls back to county effective rate
     var v=num($('pt-value').value), c=cfg.counties[$('pt-county').value];
+    var yr=$('pt-year')?$('pt-year').value:null;
     var ex={}; cfg.exemptions.forEach(function(x){
-      var box=$('ex-'+x.id), on=box&&box.checked&&(!x.needs||($('ex-'+x.needs)||{}).checked);
+      var box=$('ex-'+x.id), on=(x.auto?true:(box&&box.checked))&&(!x.needs||($('ex-'+x.needs)||{}).checked)&&(!x.years||x.years.indexOf(yr)>-1);
       var amt=0; if(on){ amt = x.band ? Math.max(0,Math.min(v,x.band[1])-x.band[0]) : x.amount; }
       ex[x.id]=amt;
     });
@@ -75,7 +76,7 @@
 
   var run=cfg.mode==='ca'?runCA:(cfg.mode==='gen'?runGen:runState);
   ['pt-value','pt-addon'].forEach(function(id){var i=$(id); if(i){i.addEventListener('input',function(e){if(id==='pt-value')fmtInput(e);run()})}});
-  ['pt-state','pt-county','pt-hoe'].forEach(function(id){var i=$(id); if(i){i.addEventListener('change',run)}});
+  ['pt-state','pt-county','pt-hoe','pt-year'].forEach(function(id){var i=$(id); if(i){i.addEventListener('change',run)}});
   document.querySelectorAll('[id^="rt-"]').forEach(function(i){i.addEventListener('input',run)});
   document.querySelectorAll('[id^="ex-"]').forEach(function(i){i.addEventListener('change',run)});
   run();
