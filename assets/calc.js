@@ -61,11 +61,13 @@
       var raw=num($('rt-'+r.id).value); if(!raw) return; used=true;
       var rate=r.unit==='mills'?raw/10:raw;
       (cfg.addons||[]).forEach(function(a){ var b=$('ad-'+a.id); if(b&&b.checked&&a.applies===r.id) rate+=a.pct; });
-      var off=0; cfg.exemptions.forEach(function(x){ if(x.applies.indexOf(r.id)>-1) off+=ex[x.id]; });
+      var off=0; cfg.exemptions.forEach(function(x){ if(!x.credit&&x.applies.indexOf(r.id)>-1) off+=ex[x.id]; });
       var taxable=Math.max(0,base-off), t=taxable*rate/100; total+=t;
       var shown=r.unit==='mills'?(Math.round(rate*100)/10)+' mills':rate+'%';
       rows+='<div><dt>'+r.short+' ('+shown+' on '+usd(taxable)+')</dt><dd>'+usd(t)+'</dd></div>';
     });
+    var cred=0; cfg.exemptions.forEach(function(x){ if(x.credit&&ex[x.id]) cred+=ex[x.id]; });
+    if(used&&cred){ var cr=Math.min(cred,total); total-=cr; rows+='<div><dt>Deductions from the bill</dt><dd>−'+usd(cr)+'</dd></div>'; }
     var quick=c? v*c.rate/100 : 0;
     var big=used?total:quick;
     $('o-big').textContent=v?usd(big):'$0';
